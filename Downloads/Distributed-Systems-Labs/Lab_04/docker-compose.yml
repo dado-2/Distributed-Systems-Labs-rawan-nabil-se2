@@ -1,0 +1,21 @@
+version: '3'
+services:
+  product-service:
+    build: ./product-service
+    ports:
+      - "5001:5000"
+    networks:
+      - lab4-net
+
+  order-service:
+    build: ./order-service
+    ports:
+      - "5002:5000"
+    depends_on:
+      - product-service
+    networks:
+      - lab4-net
+
+networks:
+  lab4-net:
+    driver: bridge

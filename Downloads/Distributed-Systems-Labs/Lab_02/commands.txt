@@ -1,0 +1,5 @@
+SET key1 "value1"
+GET key1
+INFO replication
+etcdctl put name "rawan"
+etcdctl get name

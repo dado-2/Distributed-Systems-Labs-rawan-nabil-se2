@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  redis-node1:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    networks:
+      - redis-net
+
+  redis-node2:
+    image: redis:alpine
+    ports:
+      - "6380:6379"
+    command: redis-server --slaveof redis-node1 6379 --appendonly yes
+    depends_on:
+      - redis-node1
+    networks:
+      - redis-net
+
+  etcd1:
+    image: quay.io/coreos/etcd:v3.5.0
+    ports:
+      - "2379:2379"
+      - "2380:2380"
+    environment:
+      - ETCD_NAME=etcd1
+      - ETCD_ADVERTISE_CLIENT_URLS=http://0.0.0.0:2379
+      - ETCD_LISTEN_CLIENT_URLS=http://0.0.0.0:2379
+      - ETCD_INITIAL_ADVERTISE_PEER_URLS=http://etcd1:2380
+      - ETCD_LISTEN_PEER_URLS=http://0.0.0.0:2380
+      - ETCD_INITIAL_CLUSTER=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      - ETCD_INITIAL_CLUSTER_TOKEN=my-etcd-cluster
+      - ETCD_INITIAL_CLUSTER_STATE=new
+    networks:
+      - etcd-net
+
+  etcd2:
+    image: quay.io/coreos/etcd:v3.5.0
+    ports:
+      - "2381:2379"
+      - "2382:2380"
+    environment:
+      - ETCD_NAME=etcd2
+      - ETCD_ADVERTISE_CLIENT_URLS=http://0.0.0.0:2379
+      - ETCD_LISTEN_CLIENT_URLS=http://0.0.0.0:2379
+      - ETCD_INITIAL_ADVERTISE_PEER_URLS=http://etcd2:2380
+      - ETCD_LISTEN_PEER_URLS=http://0.0.0.0:2380
+      - ETCD_INITIAL_CLUSTER=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      - ETCD_INITIAL_CLUSTER_TOKEN=my-etcd-cluster
+      - ETCD_INITIAL_CLUSTER_STATE=new
+    networks:
+      - etcd-net
+
+  etcd3:
+    image: quay.io/coreos/etcd:v3.5.0
+    ports:
+      - "2383:2379"
+      - "2384:2380"
+    environment:
+      - ETCD_NAME=etcd3
+      - ETCD_ADVERTISE_CLIENT_URLS=http://0.0.0.0:2379
+      - ETCD_LISTEN_CLIENT_URLS=http://0.0.0.0:2379
+      - ETCD_INITIAL_ADVERTISE_PEER_URLS=http://etcd3:2380
+      - ETCD_LISTEN_PEER_URLS=http://0.0.0.0:2380
+      - ETCD_INITIAL_CLUSTER=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380
+      - ETCD_INITIAL_CLUSTER_TOKEN=my-etcd-cluster
+      - ETCD_INITIAL_CLUSTER_STATE=new
+    networks:
+      - etcd-net
+
+networks:
+  redis-net:
+    driver: bridge
+  etcd-net:
+    driver: bridge
